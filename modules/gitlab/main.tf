@@ -23,7 +23,7 @@ resource "gitlab_project" "this" {
   merge_requests_access_level   = "enabled"
 
   merge_method                          = var.merge.merge_commit ? "merge" : (var.merge.rebase ? "rebase_merge" : "ff")
-  squash_option                         = var.merge.squash ? "default_off" : "never"
+  squash_option                         = !var.merge.squash ? "never" : (var.merge.merge_commit || var.merge.rebase ? "default_off" : "always")
   remove_source_branch_after_merge      = var.merge.delete_branch_on_merge
   only_allow_merge_if_pipeline_succeeds = local.require_pipeline
 

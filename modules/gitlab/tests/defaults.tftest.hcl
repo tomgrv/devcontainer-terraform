@@ -23,6 +23,11 @@ run "defaults" {
   }
 
   assert {
+    condition     = gitlab_project.this.merge_method == "ff" && gitlab_project.this.squash_option == "always"
+    error_message = "only squash merges must be allowed by default"
+  }
+
+  assert {
     condition     = gitlab_project_label.this["10 must"].color == "#b60205"
     error_message = "label colors must get a leading #"
   }

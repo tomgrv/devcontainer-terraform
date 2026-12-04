@@ -20,6 +20,7 @@ resource "forgejo_repository" "this" {
   allow_squash_merge                = var.merge.squash
   allow_rebase                      = var.merge.rebase
   default_delete_branch_after_merge = var.merge.delete_branch_on_merge
+  default_merge_style               = var.merge.squash ? "squash" : (var.merge.merge_commit ? "merge" : "rebase")
   archive_on_destroy                = true
 }
 

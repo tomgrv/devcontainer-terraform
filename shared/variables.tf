@@ -1,4 +1,4 @@
-# Forge-agnostic input schema, shared by every module under modules/ (symlinked
+# Forge-agnostic input schema, shared by every module under modules/ (copied
 # as variables.tf). Forge-specific inputs live in each module's variables-<forge>.tf.
 
 variable "name" {
@@ -96,11 +96,11 @@ variable "features" {
 }
 
 variable "merge" {
-  description = "Allowed merge strategies for pull/merge requests."
+  description = "Allowed merge strategies for pull/merge requests. Default: squash only."
   type = object({
-    merge_commit           = optional(bool, true)
+    merge_commit           = optional(bool, false)
     squash                 = optional(bool, true)
-    rebase                 = optional(bool, true)
+    rebase                 = optional(bool, false)
     delete_branch_on_merge = optional(bool, true)
   })
   default = {}

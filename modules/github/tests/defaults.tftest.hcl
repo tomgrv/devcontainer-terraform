@@ -13,6 +13,11 @@ run "defaults" {
   }
 
   assert {
+    condition     = github_repository.this.allow_squash_merge && !github_repository.this.allow_merge_commit && !github_repository.this.allow_rebase_merge
+    error_message = "only squash merges must be allowed by default"
+  }
+
+  assert {
     condition     = github_branch_default.this.branch == "develop"
     error_message = "develop must be the default branch"
   }

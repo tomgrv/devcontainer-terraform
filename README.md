@@ -14,7 +14,7 @@ merge strategies and forge modules (issues, wiki, projects, CI, packages, discus
 | [`modules/forgejo`](./modules/forgejo) | `svalabs/forgejo` ~> 1.7 + `Mastercard/restapi` ~> 3.0 (labels, extra branches) |
 
 The three modules share one input schema, [`shared/variables.tf`](./shared/variables.tf)
-(symlinked into each module), so moving a repository between forges only changes the
+(copied into each module, kept identical by CI), so moving a repository between forges only changes the
 module source and the provider block. Forge-specific inputs: `namespace_id` (GitLab),
 `owner` (Forgejo; the GitHub owner comes from the provider).
 

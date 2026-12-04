@@ -12,7 +12,11 @@ resource "github_repository" "this" {
   allow_squash_merge     = var.merge.squash
   allow_rebase_merge     = var.merge.rebase
   delete_branch_on_merge = var.merge.delete_branch_on_merge
-  archive_on_destroy     = true
+  # Squash commits take the PR title, which check-pr-format keeps conventional.
+  squash_merge_commit_title   = var.merge.squash ? "PR_TITLE" : null
+  squash_merge_commit_message = var.merge.squash ? "COMMIT_MESSAGES" : null
+  vulnerability_alerts        = true
+  archive_on_destroy          = true
 
   dynamic "template" {
     for_each = var.template == null ? [] : [var.template]
