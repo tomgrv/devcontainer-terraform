@@ -40,41 +40,43 @@ from the environment (`GITHUB_TOKEN`, `GITLAB_TOKEN`, `TF_VAR_forgejo_token`).
 
 ## Inputs
 
-| Input                | Default                                                                            | Meaning                                                                     |
-| -------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `name`               | (required)                                                                         | Repository name and path                                                    |
-| `description`        | `""`                                                                               |                                                                             |
-| `visibility`         | `private`                                                                          | `private`, `public`, `internal`                                             |
-| `topics`             | `[]`                                                                               |                                                                             |
-| `template`           | `{ owner = "tomgrv", repository = "devcontainer-template" }`                       | Source repository; `null` creates an empty repository                       |
-| `default_branch`     | `develop`                                                                          | Set once the template branches exist                                        |
-| `branches`           | `[]`                                                                               | Extra branches; `main` and `default_branch` are always created when missing |
-| `branch_protections` | `main`: admins included, no force push/deletion; `develop`: `Tests green` required | Same rules as `configure-github.yml`                                        |
-| `labels`             | `null` = [`.github/labels.json`](./.github/labels.json)                            | `{ name, color, description }`, color without `#`                           |
-| `features`           | issues and actions on; wiki, projects, packages, discussions off                   | Forge modules to enable or disable                                          |
-| `merge`              | squash only, branch deleted after merge                                            |                                                                             |
+| Input                | Default                                                                              | Meaning                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `name`               | (required)                                                                           | Repository name and path                                                    |
+| `description`        | `""`                                                                                 |                                                                             |
+| `visibility`         | `private`                                                                            | `private`, `public`, `internal`                                             |
+| `topics`             | `[]`                                                                                 |                                                                             |
+| `template`           | `{ owner = "tomgrv", repository = "devcontainer-template" }`                         | Source repository; `null` creates an empty repository                       |
+| `default_branch`     | `develop`                                                                            | Set once the template branches exist                                        |
+| `branches`           | `[]`                                                                                 | Extra branches; `main` and `default_branch` are always created when missing |
+| `branch_protections` | `main`: admins included, no force push/deletion; `develop`: `Tests green` required   | Same rules as `configure-github.yml`                                        |
+| `labels`             | `null` = [`.github/labels.json`](./.github/labels.json)                              | `{ name, color, description }`, color without `#`                           |
+| `features`           | issues and actions on; wiki, projects, packages, discussions off                     | Forge modules to enable or disable                                          |
+| `merge`              | squash only, auto-merge allowed, update-branch suggested, branch deleted after merge |                                                                             |
 
 Outputs: `id`, `web_url`, `clone_url`.
 
 ## How each forge maps the schema
 
-| Setting                  | GitHub                                                          | GitLab                                                    | Forgejo                                     |
-| ------------------------ | --------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
-| Initialise from template | Native template generation of `develop`; `main` created from it | `import_url` (one-time import of the clone URL)           | Migration of the clone URL (`clone_addr`)   |
-| History of the template  | One squashed commit, shared by `main` and `develop`             | Full history                                              | Full history                                |
-| Required status checks   | Named contexts                                                  | Any check means "pipeline must succeed" (named: Ultimate) | Named contexts                              |
-| `require_pull_request`   | PR reviews required                                             | Push level `no one`                                       | Direct push disabled                        |
-| `required_approvals`     | Yes                                                             | Ignored (Premium approval rules)                          | Yes                                         |
-| `enforce_admins`         | Yes                                                             | Ignored                                                   | Ignored (always enforced)                   |
-| `allow_force_push`       | Yes                                                             | Yes                                                       | Ignored (never on protected branches)       |
-| `allow_deletion`         | Yes                                                             | Ignored (protected branches can't be deleted)             | Ignored (same)                              |
-| `require_signed_commits` | Yes (off by default)                                            | Ignored (Premium push rule)                               | Yes (off by default)                        |
-| Labels                   | Authoritative: other labels are removed                         | Only the listed ones are managed                          | Only the listed ones are managed (REST API) |
-| `features.projects`      | Classic projects toggle                                         | Ignored (no equivalent)                                   | Yes                                         |
-| `features.actions`       | Actions enabled                                                 | CI/CD (`builds_access_level`)                             | Forgejo Actions                             |
-| `features.packages`      | Ignored (no repository toggle)                                  | Package registry                                          | Yes                                         |
-| `features.discussions`   | Yes                                                             | Ignored                                                   | Ignored                                     |
-| `merge.rebase`           | Yes                                                             | Only when merge commits are off (`rebase_merge`)          | Yes                                         |
+| Setting                       | GitHub                                                          | GitLab                                                    | Forgejo                                     |
+| ----------------------------- | --------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| Initialise from template      | Native template generation of `develop`; `main` created from it | `import_url` (one-time import of the clone URL)           | Migration of the clone URL (`clone_addr`)   |
+| History of the template       | One squashed commit, shared by `main` and `develop`             | Full history                                              | Full history                                |
+| Required status checks        | Named contexts                                                  | Any check means "pipeline must succeed" (named: Ultimate) | Named contexts                              |
+| `require_pull_request`        | PR reviews required                                             | Push level `no one`                                       | Direct push disabled                        |
+| `required_approvals`          | Yes                                                             | Ignored (Premium approval rules)                          | Yes                                         |
+| `enforce_admins`              | Yes                                                             | Ignored                                                   | Ignored (always enforced)                   |
+| `allow_force_push`            | Yes                                                             | Yes                                                       | Ignored (never on protected branches)       |
+| `allow_deletion`              | Yes                                                             | Ignored (protected branches can't be deleted)             | Ignored (same)                              |
+| `require_signed_commits`      | Yes (off by default)                                            | Ignored (Premium push rule)                               | Yes (off by default)                        |
+| Labels                        | Authoritative: other labels are removed                         | Only the listed ones are managed                          | Only the listed ones are managed (REST API) |
+| `features.projects`           | Classic projects toggle                                         | Ignored (no equivalent)                                   | Yes                                         |
+| `features.actions`            | Actions enabled                                                 | CI/CD (`builds_access_level`)                             | Forgejo Actions                             |
+| `features.packages`           | Ignored (no repository toggle)                                  | Package registry                                          | Yes                                         |
+| `features.discussions`        | Yes                                                             | Ignored                                                   | Ignored                                     |
+| `merge.rebase`                | Yes                                                             | Only when merge commits are off (`rebase_merge`)          | Yes                                         |
+| `merge.auto_merge`            | Yes                                                             | Ignored (auto-merge is always available)                  | Ignored (same)                              |
+| `merge.suggest_update_branch` | Yes                                                             | Ignored                                                   | Ignored                                     |
 
 Limits worth knowing:
 
@@ -89,6 +91,8 @@ Limits worth knowing:
 - GitLab imports run asynchronously: on a large template, a first `apply` can reach the
   branch protection before `develop` exists. Run `apply` again.
 - Branch protection on **private** GitHub repositories needs a paid plan (Pro/Team).
+- GitHub's "Allow comments on individual commits" has no Terraform attribute; it stays at
+  GitHub's default.
 - Every module sets `archive_on_destroy`: `terraform destroy` archives the repository
   instead of deleting it.
 - The GitLab/Forgejo copy keeps the template's `.github/workflows`. GitLab ignores them;

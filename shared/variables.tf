@@ -105,6 +105,8 @@ variable "merge" {
     squash                 = optional(bool, true)
     rebase                 = optional(bool, false)
     delete_branch_on_merge = optional(bool, true)
+    auto_merge             = optional(bool, true)
+    suggest_update_branch  = optional(bool, true)
   })
   default = {}
 }
