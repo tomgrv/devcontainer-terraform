@@ -1,4 +1,10 @@
-mock_provider "github" {}
+mock_provider "github" {
+  mock_data "github_repository" {
+    defaults = {
+      default_branch = "develop"
+    }
+  }
+}
 
 variables {
   name = "demo"
@@ -67,5 +73,20 @@ run "empty_repository" {
   assert {
     condition     = !github_actions_repository_permissions.this.enabled && github_repository.this.has_wiki
     error_message = "feature flags must reach the repository settings"
+  }
+}
+
+run "template_default_is_main" {
+  command   = plan
+  state_key = "main_template"
+
+  override_data {
+    target = data.github_repository.template[0]
+    values = { default_branch = "main" }
+  }
+
+  assert {
+    condition     = keys(github_branch.extra) == ["develop"] && github_branch.extra["develop"].source_branch == "main"
+    error_message = "develop must be created from the template's default branch when it is missing"
   }
 }

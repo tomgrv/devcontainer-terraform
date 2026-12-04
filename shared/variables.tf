@@ -34,7 +34,7 @@ variable "template" {
     Repository the new one is initialised from; null creates an empty repository with a README.
     GitHub uses owner/repository (a template repository, native "generate"). It squashes each
     copied branch into one unrelated commit, so by default only the template's default branch
-    (expected to be default_branch) is copied and main is created from it, keeping one history.
+    is copied and main and default_branch are created from it, keeping one history.
     GitLab and Forgejo import the clone URL `url` at creation (defaults to the GitHub one of owner/repository).
   EOT
   type = object({
@@ -53,7 +53,7 @@ variable "default_branch" {
 }
 
 variable "branches" {
-  description = "Extra branches to create. GitLab/Forgejo create them from main (the template import brings main and develop); GitHub creates them, and main, from default_branch."
+  description = "Extra branches to create. main and default_branch always exist: the modules create whichever the template (or an empty repository) does not bring."
   type        = list(string)
   default     = []
 }

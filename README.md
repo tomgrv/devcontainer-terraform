@@ -40,19 +40,19 @@ from the environment (`GITHUB_TOKEN`, `GITLAB_TOKEN`, `TF_VAR_forgejo_token`).
 
 ## Inputs
 
-| Input                | Default                                                                            | Meaning                                                      |
-| -------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `name`               | (required)                                                                         | Repository name and path                                     |
-| `description`        | `""`                                                                               |                                                              |
-| `visibility`         | `private`                                                                          | `private`, `public`, `internal`                              |
-| `topics`             | `[]`                                                                               |                                                              |
-| `template`           | `{ owner = "tomgrv", repository = "devcontainer-template" }`                       | Source repository; `null` creates an empty repository        |
-| `default_branch`     | `develop`                                                                          | Set once the template branches exist                         |
-| `branches`           | `[]`                                                                               | Extra branches (GitHub: from `develop`; others: from `main`) |
-| `branch_protections` | `main`: admins included, no force push/deletion; `develop`: `Tests green` required | Same rules as `configure-github.yml`                         |
-| `labels`             | `null` = [`.github/labels.json`](./.github/labels.json)                            | `{ name, color, description }`, color without `#`            |
-| `features`           | issues and actions on; wiki, projects, packages, discussions off                   | Forge modules to enable or disable                           |
-| `merge`              | squash only, branch deleted after merge                                            |                                                              |
+| Input                | Default                                                                            | Meaning                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `name`               | (required)                                                                         | Repository name and path                                                    |
+| `description`        | `""`                                                                               |                                                                             |
+| `visibility`         | `private`                                                                          | `private`, `public`, `internal`                                             |
+| `topics`             | `[]`                                                                               |                                                                             |
+| `template`           | `{ owner = "tomgrv", repository = "devcontainer-template" }`                       | Source repository; `null` creates an empty repository                       |
+| `default_branch`     | `develop`                                                                          | Set once the template branches exist                                        |
+| `branches`           | `[]`                                                                               | Extra branches; `main` and `default_branch` are always created when missing |
+| `branch_protections` | `main`: admins included, no force push/deletion; `develop`: `Tests green` required | Same rules as `configure-github.yml`                                        |
+| `labels`             | `null` = [`.github/labels.json`](./.github/labels.json)                            | `{ name, color, description }`, color without `#`                           |
+| `features`           | issues and actions on; wiki, projects, packages, discussions off                   | Forge modules to enable or disable                                          |
+| `merge`              | squash only, branch deleted after merge                                            |                                                                             |
 
 Outputs: `id`, `web_url`, `clone_url`.
 
@@ -83,9 +83,9 @@ Limits worth knowing:
   updates come from the template's `update-features` workflow, which is a GitHub workflow.
 - **GitHub template generation squashes every copied branch into its own root commit**, so
   copying `main` and `develop` would leave them with unrelated histories and break the
-  `develop` → `main` release. The module copies only the template's default branch, which
-  must be `develop` (set it in the template's settings), and creates `main` from it.
-  `include_all_branches = true` restores the copy of every branch, with that drawback.
+  `develop` → `main` release. The module copies only the template's default branch (read
+  from the template repository) and creates `main` and `develop` from it when missing.
+  `include_all_branches = true` copies every branch instead, with that drawback.
 - GitLab imports run asynchronously: on a large template, a first `apply` can reach the
   branch protection before `develop` exists. Run `apply` again.
 - Branch protection on **private** GitHub repositories needs a paid plan (Pro/Team).

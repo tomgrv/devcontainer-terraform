@@ -26,13 +26,16 @@ resource "forgejo_repository" "this" {
 
 locals {
   repo_path = "/repos/${forgejo_repository.this.owner}/${forgejo_repository.this.name}"
+  # The template migration brings main and develop; an empty repository starts on default_branch.
+  source_branch  = var.template == null ? var.default_branch : "main"
+  extra_branches = setsubtract(toset(concat(var.branches, var.template == null ? ["main"] : [])), [local.source_branch])
 }
 
 resource "restapi_object" "branch" {
-  for_each     = toset(var.branches)
+  for_each     = local.extra_branches
   path         = "${local.repo_path}/branches"
   id_attribute = "name"
-  data         = jsonencode({ new_branch_name = each.key, old_branch_name = "main" })
+  data         = jsonencode({ new_branch_name = each.key, old_branch_name = local.source_branch })
   # Branches cannot be updated, only recreated.
   force_new = [each.key]
 }

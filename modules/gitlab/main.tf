@@ -32,11 +32,17 @@ resource "gitlab_project" "this" {
   }
 }
 
+# The template import brings main and develop; an empty project starts on default_branch.
+locals {
+  source_branch  = var.template == null ? var.default_branch : "main"
+  extra_branches = setsubtract(toset(concat(var.branches, var.template == null ? ["main"] : [])), [local.source_branch])
+}
+
 resource "gitlab_branch" "extra" {
-  for_each = toset(var.branches)
+  for_each = local.extra_branches
   project  = gitlab_project.this.id
   name     = each.key
-  ref      = "main"
+  ref      = local.source_branch
 }
 
 # Protected branches cannot be deleted on GitLab, so allow_deletion is ignored;

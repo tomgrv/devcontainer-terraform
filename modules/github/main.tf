@@ -33,11 +33,17 @@ resource "github_repository" "this" {
   }
 }
 
+# The template's default branch is the one a single-branch copy brings.
+data "github_repository" "template" {
+  count     = var.template == null ? 0 : 1
+  full_name = "${var.template.owner}/${var.template.repository}"
+}
+
 locals {
-  # Branch present right after creation: auto_init makes main, a single-branch template copy
-  # brings the template's default branch (assumed to be default_branch).
-  initial_branch = var.template == null ? "main" : var.default_branch
+  # Branch present right after creation: auto_init makes main, a single-branch copy the template's default.
+  initial_branch = var.template == null ? "main" : data.github_repository.template[0].default_branch
   all_copied     = var.template != null && try(var.template.include_all_branches, false)
+  # main and default_branch (develop) always exist, created from the initial branch when missing.
   extra_branches = setsubtract(
     toset(local.all_copied ? var.branches : concat(var.branches, ["main", var.default_branch])),
     local.all_copied ? [] : [local.initial_branch]

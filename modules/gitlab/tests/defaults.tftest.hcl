@@ -45,3 +45,16 @@ run "pull_request_only" {
     error_message = "require_pull_request must block direct pushes"
   }
 }
+
+run "empty_project" {
+  command = plan
+
+  variables {
+    template = null
+  }
+
+  assert {
+    condition     = keys(gitlab_branch.extra) == ["main"] && gitlab_branch.extra["main"].ref == "develop"
+    error_message = "an empty project starts on develop and must get main from it"
+  }
+}
