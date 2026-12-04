@@ -1,0 +1,12 @@
+{
+    "id": "default",
+    "name": "Default",
+    "description": "Base image with tomgrv devcontainer features: AI coding, git hooks, git utils and gitversion",
+    "version": "1.0.0",
+    "documentationURL": "https://github.com/tomgrv/devcontainer-template",
+    "licenseURL": "https://github.com/tomgrv/devcontainer-template/blob/main/LICENSE",
+    "options": {},
+    "platforms": [
+        "Any"
+    ]
+}

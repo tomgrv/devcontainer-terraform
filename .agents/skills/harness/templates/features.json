@@ -1,0 +1,30 @@
+{
+    "features": [
+        {
+            "id": "feat-001",
+            "priority": 1,
+            "area": "replace",
+            "title": "Replace with a user-visible behavior",
+            "user_visible_behavior": "What a user can do or see when this works.",
+            "status": "not_started",
+            "verification": [
+                "Command or steps that prove it works."
+            ],
+            "evidence": [],
+            "notes": ""
+        }
+    ],
+    "last_updated": "YYYY-MM-DD",
+    "project": "replace-with-project-name",
+    "rules": {
+        "do_not_skip_verification": true,
+        "passing_requires_evidence": true,
+        "single_active_feature": true
+    },
+    "status_legend": {
+        "blocked": "Work cannot continue until a documented blocker is resolved.",
+        "in_progress": "The feature is the current active task.",
+        "not_started": "Work has not begun.",
+        "passing": "Required verification has passed and evidence is recorded."
+    }
+}

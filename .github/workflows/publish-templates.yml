@@ -1,0 +1,25 @@
+# @format
+
+name: Publish templates
+
+on:
+  push:
+    branches: [main]
+    paths: [src/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: devcontainers/action@v1
+        with:
+          publish-templates: 'true'
+          base-path-to-templates: ./src
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
