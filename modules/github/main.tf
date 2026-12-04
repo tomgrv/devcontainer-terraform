@@ -1,20 +1,20 @@
 resource "github_repository" "this" {
-  name                   = var.name
-  description            = var.description
-  visibility             = var.visibility
-  topics                 = var.topics
-  auto_init              = var.template == null
-  has_issues             = var.features.issues
-  has_wiki               = var.features.wiki
-  has_projects           = var.features.projects
-  has_discussions        = var.features.discussions
-  allow_merge_commit     = var.merge.merge_commit
-  allow_squash_merge     = var.merge.squash
-  allow_rebase_merge     = var.merge.rebase
-  delete_branch_on_merge = var.merge.delete_branch_on_merge
-  # Squash commits take the PR title, which check-pr-format keeps conventional.
-  squash_merge_commit_title   = var.merge.squash ? "PR_TITLE" : null
-  squash_merge_commit_message = var.merge.squash ? "COMMIT_MESSAGES" : null
+  name                        = var.name
+  description                 = var.description
+  visibility                  = var.visibility
+  topics                      = var.topics
+  auto_init                   = var.template == null
+  has_issues                  = var.features.issues
+  has_wiki                    = var.features.wiki
+  has_projects                = var.features.projects
+  has_discussions             = var.features.discussions
+  allow_merge_commit          = var.merge.merge_commit
+  allow_squash_merge          = var.merge.squash
+  allow_rebase_merge          = var.merge.rebase
+  delete_branch_on_merge      = var.merge.delete_branch_on_merge
+  allow_auto_merge            = var.merge.auto_merge
+  allow_update_branch         = var.merge.suggest_update_branch
+  web_commit_signoff_required = false
   vulnerability_alerts        = true
   archive_on_destroy          = true
 

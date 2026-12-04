@@ -24,6 +24,11 @@ run "defaults" {
   }
 
   assert {
+    condition     = github_repository.this.allow_auto_merge && github_repository.this.allow_update_branch && github_repository.this.delete_branch_on_merge
+    error_message = "auto-merge, update-branch suggestions and head branch deletion must be on by default"
+  }
+
+  assert {
     condition     = keys(github_branch.extra) == ["main"] && github_branch.extra["main"].source_branch == "develop"
     error_message = "main must be created from develop so both share one history"
   }
