@@ -1,0 +1,44 @@
+# @format
+
+name: Test Terraform
+
+on:
+    pull_request:
+        types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    terraform:
+        name: Terraform
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: hashicorp/setup-terraform@v4
+              with:
+                  terraform_wrapper: false
+
+            # Real copies, not symlinks: scanners such as Trivy do not follow symlinks.
+            - name: Shared schema in sync
+              run: for dir in modules/*/; do cmp shared/variables.tf "$dir/variables.tf" && cmp shared/locals.tf "$dir/locals.tf"; done
+
+            - name: Format
+              run: terraform fmt -recursive -check -diff
+
+            # Offline: mock providers, no forge account or token involved.
+            - name: Validate and test
+              run: |
+                  for dir in modules/*/ examples/*/; do
+                    echo "::group::$dir"
+                    terraform -chdir="$dir" init -backend=false -input=false
+                    terraform -chdir="$dir" validate
+                    if [ -d "$dir/tests" ]; then terraform -chdir="$dir" test; fi
+                    echo "::endgroup::"
+                  done

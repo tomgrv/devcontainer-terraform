@@ -37,3 +37,10 @@ Homestead.yaml
 /public/hot
 /public/css
 /public/js
+## Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log

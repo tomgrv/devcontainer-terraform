@@ -1,0 +1,3 @@
+# GIT-0004: signed commits are an opt-in (branch_protections.*.require_signed_commits),
+# off by default because the release workflow pushes unsigned commits to main and develop.
+GIT-0004
