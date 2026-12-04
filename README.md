@@ -52,7 +52,7 @@ from the environment (`GITHUB_TOKEN`, `GITLAB_TOKEN`, `TF_VAR_forgejo_token`).
 | `branch_protections` | `main`: admins included, no force push/deletion; `develop`: `Tests green` required | Same rules as `configure-github.yml`                  |
 | `labels`             | `null` = [`.github/labels.json`](./.github/labels.json)                            | `{ name, color, description }`, color without `#`     |
 | `features`           | issues and actions on; wiki, projects, packages, discussions off                   | Forge modules to enable or disable                    |
-| `merge`              | merge commit, squash and rebase allowed, branch deleted after merge                |                                                       |
+| `merge`              | squash only, branch deleted after merge                                            |                                                       |
 
 Outputs: `id`, `web_url`, `clone_url`.
 

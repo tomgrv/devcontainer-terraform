@@ -26,10 +26,10 @@ jobs:
                   terraform_wrapper: false
 
             # Real copies, not symlinks: scanners such as Trivy do not follow symlinks.
-      - name: Shared schema in sync
-        run: for dir in modules/*/; do cmp shared/variables.tf "$dir/variables.tf" && cmp shared/locals.tf "$dir/locals.tf"; done
+            - name: Shared schema in sync
+              run: for dir in modules/*/; do cmp shared/variables.tf "$dir/variables.tf" && cmp shared/locals.tf "$dir/locals.tf"; done
 
-      - name: Format
+            - name: Format
               run: terraform fmt -recursive -check -diff
 
             # Offline: mock providers, no forge account or token involved.
