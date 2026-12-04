@@ -65,6 +65,7 @@ variable "branch_protections" {
     enforce_admins         = optional(bool, false)
     allow_force_push       = optional(bool, false)
     allow_deletion         = optional(bool, false)
+    require_signed_commits = optional(bool, false)
   }))
   default = {
     main    = { enforce_admins = true }

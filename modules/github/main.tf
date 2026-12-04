@@ -53,6 +53,8 @@ resource "github_branch_protection" "this" {
   enforce_admins      = each.value.enforce_admins
   allows_force_pushes = each.value.allow_force_push
   allows_deletions    = each.value.allow_deletion
+  # Off by default: the release workflow pushes to main and develop.
+  require_signed_commits = each.value.require_signed_commits
 
   dynamic "required_status_checks" {
     for_each = length(each.value.required_status_checks) > 0 ? [1] : []

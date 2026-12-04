@@ -68,6 +68,7 @@ Outputs: `id`, `web_url`, `clone_url`.
 | `enforce_admins`         | Yes                                      | Ignored                                                   | Ignored (always enforced)                   |
 | `allow_force_push`       | Yes                                      | Yes                                                       | Ignored (never on protected branches)       |
 | `allow_deletion`         | Yes                                      | Ignored (protected branches can't be deleted)             | Ignored (same)                              |
+| `require_signed_commits` | Yes (off by default)                     | Ignored (Premium push rule)                               | Yes (off by default)                        |
 | Labels                   | Authoritative: other labels are removed  | Only the listed ones are managed                          | Only the listed ones are managed (REST API) |
 | `features.projects`      | Classic projects toggle                  | Ignored (no equivalent)                                   | Yes                                         |
 | `features.actions`       | Actions enabled                          | CI/CD (`builds_access_level`)                             | Forgejo Actions                             |

@@ -41,7 +41,8 @@ resource "gitlab_branch" "extra" {
 
 # Protected branches cannot be deleted on GitLab, so allow_deletion is ignored;
 # required_approvals needs Premium (gitlab_project_approval_rule) and enforce_admins has no
-# equivalent (maintainers push unless require_pull_request): both are ignored.
+# equivalent (maintainers push unless require_pull_request); signed commits are a
+# project-wide Premium push rule. All three are ignored.
 resource "gitlab_branch_protection" "this" {
   for_each           = var.branch_protections
   project            = gitlab_project.this.id

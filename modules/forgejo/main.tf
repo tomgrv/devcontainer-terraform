@@ -40,14 +40,15 @@ resource "restapi_object" "branch" {
 # Protected branches cannot be deleted or force-pushed on Forgejo, and admins
 # follow the same rules: allow_deletion, allow_force_push and enforce_admins are ignored.
 resource "forgejo_branch_protection" "this" {
-  for_each              = var.branch_protections
-  repository_id         = forgejo_repository.this.id
-  branch_name           = each.key
-  enable_push           = !each.value.require_pull_request
-  enable_status_check   = length(each.value.required_status_checks) > 0
-  status_check_contexts = each.value.required_status_checks
-  required_approvals    = each.value.required_approvals
-  depends_on            = [restapi_object.branch]
+  for_each               = var.branch_protections
+  repository_id          = forgejo_repository.this.id
+  branch_name            = each.key
+  enable_push            = !each.value.require_pull_request
+  enable_status_check    = length(each.value.required_status_checks) > 0
+  status_check_contexts  = each.value.required_status_checks
+  required_approvals     = each.value.required_approvals
+  require_signed_commits = each.value.require_signed_commits
+  depends_on             = [restapi_object.branch]
 }
 
 resource "restapi_object" "label" {
