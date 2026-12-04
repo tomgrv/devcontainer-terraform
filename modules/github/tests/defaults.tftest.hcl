@@ -1,0 +1,56 @@
+mock_provider "github" {}
+
+variables {
+  name = "demo"
+}
+
+run "defaults" {
+  command = apply
+
+  assert {
+    condition     = github_repository.this.template[0].repository == "devcontainer-template" && github_repository.this.template[0].include_all_branches
+    error_message = "the repository must be generated from tomgrv/devcontainer-template with all branches"
+  }
+
+  assert {
+    condition     = github_branch_default.this.branch == "develop"
+    error_message = "develop must be the default branch"
+  }
+
+  assert {
+    condition     = github_branch_protection.this["develop"].required_status_checks[0].contexts == toset(["Tests green"])
+    error_message = "develop must require the Tests green check"
+  }
+
+  assert {
+    condition     = github_branch_protection.this["main"].enforce_admins && !github_branch_protection.this["main"].allows_force_pushes
+    error_message = "main must be locked for admins too"
+  }
+
+  assert {
+    condition     = length(github_issue_labels.this.label) == length(jsondecode(file("${path.module}/../../.github/labels.json")))
+    error_message = "every label of .github/labels.json must be managed"
+  }
+}
+
+run "empty_repository" {
+  # Separate state: on the repository of the first run, ignore_changes keeps the template.
+  state_key = "empty"
+
+  command = plan
+
+  variables {
+    template = null
+    features = { actions = false, wiki = true }
+  }
+
+  assert {
+    condition     = github_repository.this.auto_init && length(github_repository.this.template) == 0
+    error_message = "a null template must create an initialised empty repository"
+  }
+
+  assert {
+    condition     = !github_actions_repository_permissions.this.enabled && github_repository.this.has_wiki
+    error_message = "feature flags must reach the repository settings"
+  }
+}

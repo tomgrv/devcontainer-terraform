@@ -1,17 +1,105 @@
 <!-- @format -->
 
-# devcontainer-template
+# devcontainer-terraform
 
-[Dev Container template](https://containers.dev/implementors/templates/) built on
-[tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features).
+Terraform modules that create a repository on **GitHub**, **GitLab** or **Forgejo**,
+initialise it from [tomgrv/devcontainer-template](https://github.com/tomgrv/devcontainer-template)
+and pre-configure the forge: default branch, extra branches, branch protection, labels,
+merge strategies and forge modules (issues, wiki, projects, CI, packages, discussions).
 
-| Template                   | Description                                            |
-| -------------------------- | ------------------------------------------------------ |
-| [`default`](./src/default) | Base image + ai-coding, githooks, gitutils, gitversion |
+| Module                                 | Provider                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------- |
+| [`modules/github`](./modules/github)   | `integrations/github` ~> 6.13                                                   |
+| [`modules/gitlab`](./modules/gitlab)   | `gitlabhq/gitlab` ~> 19.6                                                       |
+| [`modules/forgejo`](./modules/forgejo) | `svalabs/forgejo` ~> 1.7 + `Mastercard/restapi` ~> 3.0 (labels, extra branches) |
 
-```sh
-devcontainer templates apply -t ghcr.io/tomgrv/devcontainer-template/default
+The three modules share one input schema, [`shared/variables.tf`](./shared/variables.tf)
+(symlinked into each module), so moving a repository between forges only changes the
+module source and the provider block. Forge-specific inputs: `namespace_id` (GitLab),
+`owner` (Forgejo; the GitHub owner comes from the provider).
+
+## Usage
+
+```hcl
+provider "github" {
+  owner = "tomgrv" # token from GITHUB_TOKEN
+}
+
+module "repository" {
+  source = "git::https://github.com/tomgrv/devcontainer-terraform.git//modules/github?ref=main"
+
+  name        = "my-project"
+  description = "My project"
+  visibility  = "private"
+  features    = { wiki = false, projects = false, discussions = false }
+}
 ```
 
-Published to GHCR by `.github/workflows/publish-templates.yml` on pushes to `main`.
-The root `.devcontainer/` is this repo's own dev environment (same features).
+Runnable examples per forge are in [`examples/`](./examples). Tokens only ever come
+from the environment (`GITHUB_TOKEN`, `GITLAB_TOKEN`, `TF_VAR_forgejo_token`).
+
+## Inputs
+
+| Input                | Default                                                                            | Meaning                                               |
+| -------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `name`               | (required)                                                                         | Repository name and path                              |
+| `description`        | `""`                                                                               |                                                       |
+| `visibility`         | `private`                                                                          | `private`, `public`, `internal`                       |
+| `topics`             | `[]`                                                                               |                                                       |
+| `template`           | `{ owner = "tomgrv", repository = "devcontainer-template" }`                       | Source repository; `null` creates an empty repository |
+| `default_branch`     | `develop`                                                                          | Set once the template branches exist                  |
+| `branches`           | `[]`                                                                               | Extra branches, created from `main`                   |
+| `branch_protections` | `main`: admins included, no force push/deletion; `develop`: `Tests green` required | Same rules as `configure-github.yml`                  |
+| `labels`             | `null` = [`.github/labels.json`](./.github/labels.json)                            | `{ name, color, description }`, color without `#`     |
+| `features`           | issues and actions on; wiki, projects, packages, discussions off                   | Forge modules to enable or disable                    |
+| `merge`              | merge commit, squash and rebase allowed, branch deleted after merge                |                                                       |
+
+Outputs: `id`, `web_url`, `clone_url`.
+
+## How each forge maps the schema
+
+| Setting                  | GitHub                                   | GitLab                                                    | Forgejo                                     |
+| ------------------------ | ---------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| Initialise from template | Native template generation, all branches | `import_url` (one-time import of the clone URL)           | Migration of the clone URL (`clone_addr`)   |
+| History of the template  | One squashed commit per branch           | Full history                                              | Full history                                |
+| Required status checks   | Named contexts                           | Any check means "pipeline must succeed" (named: Ultimate) | Named contexts                              |
+| `require_pull_request`   | PR reviews required                      | Push level `no one`                                       | Direct push disabled                        |
+| `required_approvals`     | Yes                                      | Ignored (Premium approval rules)                          | Yes                                         |
+| `enforce_admins`         | Yes                                      | Ignored                                                   | Ignored (always enforced)                   |
+| `allow_force_push`       | Yes                                      | Yes                                                       | Ignored (never on protected branches)       |
+| `allow_deletion`         | Yes                                      | Ignored (protected branches can't be deleted)             | Ignored (same)                              |
+| Labels                   | Authoritative: other labels are removed  | Only the listed ones are managed                          | Only the listed ones are managed (REST API) |
+| `features.projects`      | Classic projects toggle                  | Ignored (no equivalent)                                   | Yes                                         |
+| `features.actions`       | Actions enabled                          | CI/CD (`builds_access_level`)                             | Forgejo Actions                             |
+| `features.packages`      | Ignored (no repository toggle)           | Package registry                                          | Yes                                         |
+| `features.discussions`   | Yes                                      | Ignored                                                   | Ignored                                     |
+| `merge.rebase`           | Yes                                      | Only when merge commits are off (`rebase_merge`)          | Yes                                         |
+
+Limits worth knowing:
+
+- **Template on GitLab and Forgejo is a copy, not a link.** Neither forge can generate from
+  a template hosted elsewhere, so the template is imported once at creation. Later feature
+  updates come from the template's `update-features` workflow, which is a GitHub workflow.
+- **The template's `main` holds only its initial commit**; the content is on `develop`.
+  Keep `include_all_branches = true` on GitHub (the default) or `develop` is missing.
+- GitLab imports run asynchronously: on a large template, a first `apply` can reach the
+  branch protection before `develop` exists. Run `apply` again.
+- Branch protection on **private** GitHub repositories needs a paid plan (Pro/Team).
+- Every module sets `archive_on_destroy`: `terraform destroy` archives the repository
+  instead of deleting it.
+- The GitLab/Forgejo copy keeps the template's `.github/workflows`. GitLab ignores them;
+  Forgejo Actions may pick them up when no `.forgejo/workflows` exists, but the
+  `tomgrv/actions` steps they use target GitHub. CI for those forges is not provided yet.
+
+## Development
+
+This repository is itself built from `devcontainer-template` (Terraform added to
+`.devcontainer`). `.github/workflows/test-terraform.yaml` runs, on each pull request,
+`terraform fmt -check`, `validate` on every module and example, and the
+`modules/*/tests` suites, which use mock providers: no account or token is involved.
+
+```sh
+terraform fmt -recursive
+for d in modules/*/ examples/*/; do terraform -chdir=$d init -backend=false && terraform -chdir=$d validate; done
+for d in modules/*/; do terraform -chdir=$d test; done
+```
