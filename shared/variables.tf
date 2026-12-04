@@ -32,14 +32,16 @@ variable "topics" {
 variable "template" {
   description = <<-EOT
     Repository the new one is initialised from; null creates an empty repository with a README.
-    GitHub uses owner/repository (a template repository, native "generate").
+    GitHub uses owner/repository (a template repository, native "generate"). It squashes each
+    copied branch into one unrelated commit, so by default only the template's default branch
+    (expected to be default_branch) is copied and main is created from it, keeping one history.
     GitLab and Forgejo import the clone URL `url` at creation (defaults to the GitHub one of owner/repository).
   EOT
   type = object({
     owner                = optional(string, "tomgrv")
     repository           = optional(string, "devcontainer-template")
     url                  = optional(string)
-    include_all_branches = optional(bool, true)
+    include_all_branches = optional(bool, false)
   })
   default = {}
 }
@@ -51,7 +53,7 @@ variable "default_branch" {
 }
 
 variable "branches" {
-  description = "Extra branches to create from main. Branches brought by the template (main, develop) already exist."
+  description = "Extra branches to create. GitLab/Forgejo create them from main (the template import brings main and develop); GitHub creates them, and main, from default_branch."
   type        = list(string)
   default     = []
 }

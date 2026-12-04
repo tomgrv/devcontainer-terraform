@@ -33,11 +33,22 @@ resource "github_repository" "this" {
   }
 }
 
+locals {
+  # Branch present right after creation: auto_init makes main, a single-branch template copy
+  # brings the template's default branch (assumed to be default_branch).
+  initial_branch = var.template == null ? "main" : var.default_branch
+  all_copied     = var.template != null && try(var.template.include_all_branches, false)
+  extra_branches = setsubtract(
+    toset(local.all_copied ? var.branches : concat(var.branches, ["main", var.default_branch])),
+    local.all_copied ? [] : [local.initial_branch]
+  )
+}
+
 resource "github_branch" "extra" {
-  for_each      = toset(var.branches)
+  for_each      = local.extra_branches
   repository    = github_repository.this.name
   branch        = each.key
-  source_branch = "main"
+  source_branch = local.initial_branch
 }
 
 resource "github_branch_default" "this" {

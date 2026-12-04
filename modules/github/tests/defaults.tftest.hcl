@@ -8,13 +8,18 @@ run "defaults" {
   command = apply
 
   assert {
-    condition     = github_repository.this.template[0].repository == "devcontainer-template" && github_repository.this.template[0].include_all_branches
-    error_message = "the repository must be generated from tomgrv/devcontainer-template with all branches"
+    condition     = github_repository.this.template[0].repository == "devcontainer-template" && !github_repository.this.template[0].include_all_branches
+    error_message = "the repository must be generated from the default branch of tomgrv/devcontainer-template only"
   }
 
   assert {
     condition     = github_repository.this.allow_squash_merge && !github_repository.this.allow_merge_commit && !github_repository.this.allow_rebase_merge
     error_message = "only squash merges must be allowed by default"
+  }
+
+  assert {
+    condition     = keys(github_branch.extra) == ["main"] && github_branch.extra["main"].source_branch == "develop"
+    error_message = "main must be created from develop so both share one history"
   }
 
   assert {
@@ -52,6 +57,11 @@ run "empty_repository" {
   assert {
     condition     = github_repository.this.auto_init && length(github_repository.this.template) == 0
     error_message = "a null template must create an initialised empty repository"
+  }
+
+  assert {
+    condition     = keys(github_branch.extra) == ["develop"] && github_branch.extra["develop"].source_branch == "main"
+    error_message = "an empty repository must get develop from main"
   }
 
   assert {
