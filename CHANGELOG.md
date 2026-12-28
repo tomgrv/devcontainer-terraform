@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.0 (2026-12-28)
+
+*Commits from: v0.1.0..HEAD*
+
+### 📂 Unscoped changes
+
+#### Other changes
+
+- Merge tag 'v0.1.0' into develop
+- update features (#10)
+- 👷 run light workflows on ubuntu-slim (#13)
+- 🔧 point governance source to deskale hub (#11)
+### 📦 deps changes
+
+#### Other changes
+
+- Bump github/codeql-action/upload-sarif (#12)
+
 ## 0.1.0 (2026-12-13)
 
 *Commits from: c24f53816d9aba56fbac41e55b7074f1abe437fe..HEAD*
@@ -34,5 +52,6 @@
 - 👷 🔧 sync copied workflows from devcontainer-features (#4)
 
 
+
 ---
-*Generated on 2026-12-13 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
+*Generated on 2026-12-28 by [tomgrv/devcontainer-features](https://github.com/tomgrv/devcontainer-features)*
