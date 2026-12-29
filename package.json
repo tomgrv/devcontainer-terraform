@@ -1,6 +1,6 @@
 {
   "name": "",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "config": {
     "commitizen": {
       "path": "@commitlint/cz-commitlint"
@@ -83,8 +83,11 @@
     ]
   },
   "lint-staged": {
-    "!(*schema|package-lock).json": [
+    "!(*schema|*lock).json": [
       "json-normalize -c -w -a -i -t 4 -f local -l true"
+    ],
+    "!(templates/**/*|.agents/**|**/*lock|*lock).{js,jsx,ts,tsx,md,html,css,vue,yaml,yml,json}": [
+      "npx --yes prettier --write"
     ],
     "!(templates/**/*|.agents/**|**/package-lock|package-lock).{js,jsx,ts,tsx,md,html,css,vue,yaml,yml,json}": [
       "npx --yes prettier --write"
