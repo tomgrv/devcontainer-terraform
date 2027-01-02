@@ -44,3 +44,19 @@ Homestead.yaml
 *.tfstate.*
 *.tfvars
 crash.log
+!.env.sops
+!.env.example
+## Secrets
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+!*.pub
+keys.txt
+!*.example.tfvars
+.netrc
+credentials.json
+service-account*.json
